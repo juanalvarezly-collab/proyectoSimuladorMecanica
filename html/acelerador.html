@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Simulador de Acelerador de Partículas - Efectos Avanzados y Explosión</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="encabezado flex">
+        <h2><a href="../index.html">JIMIJ</a></h2>
+        <a href="../html/ramdon.html">ramdon</a>
+        <a href="../html/acelerador.html">acelerador</a>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL CON EL SIMULADOR -->
+    <div class="main-container">
+        <div class="control-panel">
+            <div class="project-title">
+                <h1>⚛️ ACELERADOR DE PARTÍCULAS</h1>
+                <h2>Simulador Avanzado - Movimiento Circular</h2>
+                <div class="authors">
+                    👨‍💻 Juan D. Álvarez | Martin F. Jiménez<br>
+                    📚 Joseph Farfán | Isaías Pérez | Isaac Contreras
+                </div>
+            </div>
+
+            <div class="variables-panel">
+                <h3>📊 VARIABLES EN TIEMPO REAL</h3>
+                <div class="variable">
+                    <label>🚀 Velocidad (v)</label>
+                    <div class="value velocidad" id="velocidadVal">0.00 m/s</div>
+                </div>
+                <div class="variable">
+                    <label>⚡ Energía Cinética (Ec)</label>
+                    <div class="value energia" id="energiaVal">0.00 J</div>
+                </div>
+                <div class="variable">
+                    <label>🔄 Fuerza Centrípeta (Fc)</label>
+                    <div class="value centripeta" id="centripetaVal">0.00 N</div>
+                </div>
+                <div class="variable">
+                    <label>💥 Colisiones registradas</label>
+                    <div class="value colisiones" id="colisionesVal">0</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <h3>🎮 CONTROLES DEL SIMULADOR</h3>
+                <div class="slider-container">
+                    <label>🔧 ACELERACIÓN: <span id="acelVal">1.2</span> m/s²</label>
+                    <input type="range" id="aceleracion" min="0" max="6" step="0.1" value="1.2">
+                </div>
+                <div class="slider-container">
+                    <label>🎯 RADIO DEL ANILLO: <span id="radioVal">3.0</span> m</label>
+                    <input type="range" id="radio" min="1.5" max="5.5" step="0.1" value="3.0">
+                </div>
+                <div class="slider-container">
+                    <label>💫 FRICCIÓN: <span id="friccionVal">0.00</span></label>
+                    <input type="range" id="friccion" min="0" max="0.5" step="0.01" value="0">
+                </div>
+                <button id="btnColision">💥 SIMULAR COLISIÓN NUCLEAR</button>
+                <button id="btnReset" class="btn-reset">🔄 REINICIAR SIMULACIÓN</button>
+            </div>
+
+            <div class="info-panel">
+                <strong>📖 FUNDAMENTOS FÍSICOS:</strong><br>
+                • Ec = ½·m·v² → Energía Cinética<br>
+                • Fc = m·v²/R → Fuerza Centrípeta<br>
+                • Aceleración constante aumenta la velocidad<br>
+                • Al colisionar, la energía se libera en forma de explosión<br>
+                <strong style="color:#ffaa44;">✨ ¡La explosión es más potente con mayor energía!</strong>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvasParticles"></canvas>
+        </div>
+    </div>
+    <div class="explosion-overlay" id="explosionOverlay"></div>
+    <script src="../js/estandar.js"></script>
+</body>
+
+</html>

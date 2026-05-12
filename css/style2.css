@@ -1,0 +1,69 @@
+.encabezado {
+    background-color: rgb(41, 40, 40);
+    align-items: center;
+}
+
+.encabezado a {
+    margin: 0%;
+    color: white;
+    text-decoration: none;
+    padding: 10px;
+}
+
+.encabezado a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+}
+
+.flex {
+    display: flex;
+}
+
+.clas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+    pointer-events: none;
+}
+
+body {
+    margin: 0%;
+}
+
+#centrarFlex {
+    width: 100%;
+    height: 200px;
+    color: white;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+}
+
+.centrar h1 {
+    font-size: 50px;
+}
+
+.animar {
+    transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+.card {
+    width: 200px;
+    height: 300px;
+    margin: 10px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    align-items: center;
+    justify-content: center;
+}
+
+:root {
+    --primary: #00d1b2;
+    --danger: #ff3860;
+    --dark: #363636;
+    --light: #f5f5f5;
+}

@@ -1,0 +1,352 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0a0a2a 0%, #1a1a3a 100%);
+}
+
+/* ===== ENCABEZADO / NAVBAR ===== */
+.encabezado {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: rgba(8, 8, 25, 0.95);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 12px 30px;
+    z-index: 20;
+    border-bottom: 1px solid cyan;
+    box-shadow: 0 2px 15px rgba(0, 255, 255, 0.2);
+}
+
+.encabezado h2 a {
+    color: cyan;
+    text-decoration: none;
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-shadow: 0 0 8px cyan;
+    transition: all 0.3s;
+}
+
+.encabezado h2 a:hover {
+    text-shadow: 0 0 15px cyan;
+    letter-spacing: 1px;
+}
+
+.encabezado a {
+    color: white;
+    text-decoration: none;
+    font-size: 1rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    transition: all 0.2s;
+    font-family: monospace;
+}
+
+.encabezado a:hover {
+    background: rgba(0, 255, 255, 0.2);
+    color: cyan;
+    text-shadow: 0 0 5px cyan;
+}
+
+.flex {
+    display: flex;
+}
+
+/* Contenedor principal ajustado para el encabezado */
+.main-container {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    padding-top: 60px;
+    /* Espacio para el encabezado fijo */
+}
+
+/* Panel de control */
+.control-panel {
+    width: 320px;
+    background: rgba(10, 10, 30, 0.95);
+    backdrop-filter: blur(12px);
+    color: white;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    border-right: 2px solid rgba(0, 255, 255, 0.4);
+    z-index: 10;
+    overflow-y: auto;
+    font-family: monospace;
+    height: 100%;
+}
+
+.project-title {
+    text-align: center;
+    border-bottom: 2px solid cyan;
+    padding-bottom: 12px;
+}
+
+.project-title h1 {
+    font-size: 1.3rem;
+    color: cyan;
+    margin-bottom: 5px;
+}
+
+.project-title h2 {
+    font-size: 0.8rem;
+    color: #aaa;
+    font-weight: normal;
+}
+
+.authors {
+    font-size: 0.7rem;
+    margin-top: 8px;
+    color: #88ff88;
+}
+
+/* Panel de variables */
+.variables-panel {
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 12px;
+    padding: 15px;
+    border: 1px solid cyan;
+}
+
+.variables-panel h3 {
+    color: cyan;
+    margin-bottom: 12px;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.variable {
+    margin: 12px 0;
+    padding: 8px;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 8px;
+}
+
+.variable label {
+    font-size: 0.85rem;
+    color: #ccc;
+}
+
+.variable .value {
+    font-size: 1.4rem;
+    font-weight: bold;
+    display: block;
+    font-family: 'Courier New', monospace;
+}
+
+.velocidad {
+    color: #44ffaa;
+}
+
+.energia {
+    color: #ffaa44;
+}
+
+.centripeta {
+    color: #ff6666;
+}
+
+.colisiones {
+    color: #ff8844;
+}
+
+/* Controles */
+.controls {
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 12px;
+    padding: 15px;
+}
+
+.controls h3 {
+    color: cyan;
+    margin-bottom: 12px;
+    font-size: 1rem;
+}
+
+.slider-container {
+    margin: 15px 0;
+}
+
+.slider-container label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.85rem;
+}
+
+input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+    background: cyan;
+    height: 3px;
+    border-radius: 5px;
+    -webkit-appearance: none;
+}
+
+input[type="range"]:focus {
+    outline: none;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    background: linear-gradient(135deg, cyan, #0066aa);
+    border: none;
+    color: white;
+    font-weight: bold;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+}
+
+button:hover {
+    transform: scale(1.02);
+    filter: brightness(1.1);
+    box-shadow: 0 0 10px cyan;
+}
+
+.btn-random {
+    background: linear-gradient(135deg, #ff6644, #aa3300);
+}
+
+.btn-random:hover {
+    box-shadow: 0 0 10px #ff6644;
+}
+
+.btn-reset {
+    background: linear-gradient(135deg, #3366aa, #112244);
+}
+
+.info-panel {
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 0.7rem;
+    text-align: center;
+    border: 1px solid #3366aa;
+}
+
+.info-panel strong {
+    color: cyan;
+}
+
+.formula {
+    font-family: monospace;
+    color: #ffaa66;
+    font-size: 0.65rem;
+    margin-top: 5px;
+}
+
+.canvas-container {
+    flex: 1;
+    position: relative;
+    background: #050510;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Efecto de explosión */
+.collision-flash {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 200px;
+    height: 200px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255, 100, 0, 0.8) 0%, rgba(255, 255, 255, 0) 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.1s;
+}
+
+/* Animación para el botón random */
+@keyframes randomFlash {
+    0% {
+        background: linear-gradient(135deg, #ff6644, #aa3300);
+    }
+
+    50% {
+        background: linear-gradient(135deg, #ffaa44, #ff6644);
+    }
+
+    100% {
+        background: linear-gradient(135deg, #ff6644, #aa3300);
+    }
+}
+
+.random-animation {
+    animation: randomFlash 0.3s ease-in-out;
+}
+
+/* Toast de notificación */
+.random-toast {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: rgba(0, 0, 0, 0.9);
+    color: #ffaa66;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-family: monospace;
+    border-left: 3px solid #ff6644;
+    z-index: 1000;
+    backdrop-filter: blur(8px);
+    animation: fadeInOut 3s ease-in-out forwards;
+    pointer-events: none;
+}
+
+@keyframes fadeInOut {
+    0% {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+
+    15% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    85% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateX(-20px);
+        visibility: hidden;
+    }
+}
+
+/* Scrollbar */
+.control-panel::-webkit-scrollbar {
+    width: 5px;
+}
+
+.control-panel::-webkit-scrollbar-track {
+    background: #001133;
+}
+
+.control-panel::-webkit-scrollbar-thumb {
+    background: cyan;
+    border-radius: 5px;
+}

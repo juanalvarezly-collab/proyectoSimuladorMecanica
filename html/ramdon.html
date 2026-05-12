@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Simulador Mecánico - Acelerador de Partículas (Física Clásica)</title>
+    <link rel="stylesheet" href="../css/style3.css">
+</head>
+
+<body>
+    <!-- ENCABEZADO / NAVBAR -->
+    <div class="encabezado flex">
+        <h2><a href="../index.html">JIMIJ</a></h2>
+        <a href="../html/ramdon.html">random</a>
+        <a href="../html/acelerador.html">acelerador</a>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL CON EL SIMULADOR -->
+    <div class="main-container">
+        <div class="control-panel">
+            <div class="project-title">
+                <h1>⚛️ ACELERADOR DE PARTÍCULAS</h1>
+                <h2>Simulador Mecánico - Movimiento Circular</h2>
+                <div class="authors">
+                    👨‍💻 Juan D. Álvarez | Martin F. Jiménez<br>
+                    📚 Joseph Farfán | Isaías Pérez | Isaac Contreras
+                </div>
+            </div>
+
+            <div class="variables-panel">
+                <h3>📊 VARIABLES EN TIEMPO REAL</h3>
+                <div class="variable">
+                    <label>🚀 Velocidad (v)</label>
+                    <div class="value velocidad" id="velocidadVal">0.00 m/s</div>
+                </div>
+                <div class="variable">
+                    <label>⚡ Energía Cinética (E = ½·m·v²)</label>
+                    <div class="value energia" id="energiaVal">0.00 J</div>
+                </div>
+                <div class="variable">
+                    <label>🔄 Fuerza Centrípeta (F = m·v²/R)</label>
+                    <div class="value centripeta" id="centripetaVal">0.00 N</div>
+                </div>
+                <div class="variable">
+                    <label>💥 Colisiones registradas</label>
+                    <div class="value colisiones" id="colisionesVal">0</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <h3>🎮 CONTROLES</h3>
+                <div class="slider-container">
+                    <label>🔧 ACELERACIÓN: <span id="acelVal">2.0</span> m/s²</label>
+                    <input type="range" id="aceleracion" min="0" max="8" step="0.1" value="2.0">
+                </div>
+                <div class="slider-container">
+                    <label>🎯 RADIO DEL ANILLO: <span id="radioVal">3.0</span> m</label>
+                    <input type="range" id="radio" min="1.5" max="6" step="0.1" value="3.0">
+                </div>
+                <button id="btnColision">💥 SIMULAR COLISIÓN</button>
+                <button id="btnRandom" class="btn-random">🎲 RANDOM - Configuración Aleatoria</button>
+                <button id="btnReset" class="btn-reset">🔄 REINICIAR SIMULACIÓN</button>
+            </div>
+
+            <div class="info-panel">
+                <strong>📖 FUNDAMENTOS FÍSICOS (Mecánica Clásica)</strong><br>
+                • <strong>Energía Cinética:</strong> Ec = ½ · m · v²<br>
+                • <strong>Fuerza Centrípeta:</strong> Fc = m · v² / R<br>
+                • La aceleración constante <strong>aumenta la velocidad</strong><br>
+                • Al aumentar v → aumenta Ec y Fc<br>
+                • La partícula se acelera hasta colisionar con el objetivo
+                <div class="formula">⚡ ¡A mayor aceleración, más rápido aumenta la energía!</div>
+                <div class="formula" style="color:#ff6644;">🎲 ¡Prueba el botón RANDOM para experimentar!</div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvasAcelerador"></canvas>
+        </div>
+    </div>
+    <div class="collision-flash" id="collisionFlash"></div>
+
+    <script>
+        // --- CONFIGURACIÓN DEL SIMULADOR (FÍSICA CLÁSICA) ---
+        const canvas = document.getElementById('canvasAcelerador');
+        const ctx = canvas.getContext('2d');
+
+        // Parámetros físicos
+        let velocidad = 2.0;        // m/s
+        let aceleracion = 2.0;      // m/s²
+        let radio = 3.0;            // metros
+        let masa = 1.0;             // kg (masa unitaria)
+        let colisiones = 0;
+
+        // Energía cinética: Ec = ½ * m * v²
+        let energia = 0.5 * masa * velocidad * velocidad;
+
+        // Fuerza centrípeta: Fc = m * v² / R
+        let fuerzaCentripeta = masa * velocidad * velocidad / radio;
+
+        // Variables de animación
+        let angulo = 0;
+        let animando = true;
+        let velocidadMax = 18.0;
+        let frameId = null;
+        let lastTime = performance.now();
+
+        // Efectos visuales
+        let efectoColision = 0;
+        let particulasExplosion = [];
+
+        // Posición del objetivo (ángulo fijo)
+        const targetAngle = Math.PI / 2;  // 90 grados
+
+        // Elementos DOM
+        const velocidadSpan = document.getElementById('velocidadVal');
+        const energiaSpan = document.getElementById('energiaVal');
+        const centripetaSpan = document.getElementById('centripetaVal');
+        const colisionesSpan = document.getElementById('colisionesVal');
+        const aceleracionSlider = document.getElementById('aceleracion');
+        const aceleracionSpan = document.getElementById('acelVal');
+        const radioSlider = document.getElementById('radio');
+        const radioSpan = document.getElementById('radioVal');
+        const btnColision = document.getElementById('btnColision');
+        const btnRandom = document.getElementById('btnRandom');
+        const btnReset = document.getElementById('btnReset');
+        const collisionFlash = document.getElementById('collisionFlash');
+
+        // --- FUNCIÓN RANDOM: Genera valores aleatorios ---
+        function randomizarParametros() {
+            // Generar valores aleatorios dentro de rangos lógicos
+            const randomAceleracion = (Math.random() * 8).toFixed(1);      // 0.0 - 8.0 m/s²
+            const randomRadio = (Math.random() * (6 - 1.5) + 1.5).toFixed(1); // 1.5 - 6.0 m
+            const randomVelocidadInicial = (Math.random() * 5 + 1).toFixed(1); // 1.0 - 6.0 m/s
+
+            // Aplicar valores a los sliders
+            aceleracionSlider.value = randomAceleracion;
+            radioSlider.value = randomRadio;
+
+            // Actualizar displays
+            aceleracionSpan.textContent = randomAceleracion;
+            radioSpan.textContent = randomRadio;
+
+            // Asignar a las variables globales
+            aceleracion = parseFloat(randomAceleracion);
+            radio = parseFloat(randomRadio);
+            velocidad = parseFloat(randomVelocidadInicial);
+
+            // Limitar velocidad inicial
+            if (velocidad > velocidadMax) velocidad = velocidadMax;
+            if (velocidad < 0.8) velocidad = 0.8;
+
+            // Agregar animación al botón
+            btnRandom.classList.add('random-animation');
+            setTimeout(() => {
+                btnRandom.classList.remove('random-animation');
+            }, 300);
+
+            // Mostrar notificación toast
+            mostrarToast(randomAceleracion, randomRadio, randomVelocidadInicial);
+
+            // Registrar en consola
+            console.log(`🎲 VALORES RANDOM GENERADOS:`);
+            console.log(`   🔧 Aceleración: ${randomAceleracion} m/s²`);
+            console.log(`   🎯 Radio del anillo: ${randomRadio} m`);
+            console.log(`   🚀 Velocidad inicial: ${randomVelocidadInicial} m/s`);
+
+            // Actualizar la física con los nuevos valores
+            actualizarFisica(0);
+
+            return {
+                aceleracion: randomAceleracion,
+                radio: randomRadio,
+                velocidadInicial: randomVelocidadInicial
+            };
+        }
+
+        // --- Mostrar notificación flotante ---
+        function mostrarToast(acel, rad, vel) {
+            // Eliminar toasts anteriores
+            const oldToasts = document.querySelectorAll('.random-toast');
+            oldToasts.forEach(toast => toast.remove());
+
+            // Crear nuevo toast
+            const toast = document.createElement('div');
+            toast.className = 'random-toast';
+            toast.innerHTML = `
+                <strong>🎲 CONFIGURACIÓN RANDOM:</strong><br>
+                🔧 Aceleración: ${acel} m/s²<br>
+                🎯 Radio: ${rad} m<br>
+                🚀 Velocidad inicial: ${vel} m/s
+            `;
+            document.body.appendChild(toast);
+
+            // Eliminar después de 3 segundos
+            setTimeout(() => {
+                toast.remove();
+            }, 3100);
+        }
+
+        // --- Ejecutar random y reiniciar visualmente ---
+        function aplicarRandom() {
+            randomizarParametros();
+
+            // Reiniciar posición de la partícula
+            angulo = 0;
+
+            // Efecto visual de flash blanco para indicar cambio
+            const flash = document.createElement('div');
+            flash.style.position = 'fixed';
+            flash.style.top = '0';
+            flash.style.left = '0';
+            flash.style.width = '100%';
+            flash.style.height = '100%';
+            flash.style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
+            flash.style.pointerEvents = 'none';
+            flash.style.zIndex = '999';
+            document.body.appendChild(flash);
+            setTimeout(() => flash.remove(), 200);
+
+            // Limpiar partículas de explosión
+            particulasExplosion = [];
+            efectoColision = 0;
+        }
+
+        // --- ACTUALIZAR FÍSICA (Ecuaciones clásicas) ---
+        function actualizarFisica(deltaTime) {
+            const dt = Math.min(deltaTime, 0.033);
+
+            // Aceleración constante (la partícula gana velocidad)
+            velocidad += aceleracion * dt;
+
+            // Limitar velocidad máxima
+            if (velocidad > velocidadMax) velocidad = velocidadMax;
+
+            // Calcular Energía Cinética: Ec = ½ * m * v²
+            energia = 0.5 * masa * velocidad * velocidad;
+
+            // Calcular Fuerza Centrípeta: Fc = m * v² / R
+            fuerzaCentripeta = masa * velocidad * velocidad / radio;
+
+            // Actualizar posición angular: ω = v / R → Δθ = ω * dt
+            const velocidadAngular = velocidad / radio;
+            angulo += velocidadAngular * dt;
+
+            // Mantener ángulo en rango 0-2π
+            if (angulo >= Math.PI * 2) angulo -= Math.PI * 2;
+            if (angulo < 0) angulo += Math.PI * 2;
+
+            // Actualizar UI
+            velocidadSpan.textContent = velocidad.toFixed(2) + " m/s";
+            energiaSpan.textContent = energia.toFixed(2) + " J";
+            centripetaSpan.textContent = fuerzaCentripeta.toFixed(2) + " N";
+            colisionesSpan.textContent = colisiones;
+        }
+
+        // --- SIMULAR COLISIÓN ---
+        function simularColision() {
+            // Verificar si la partícula está cerca del objetivo (±0.2 rad)
+            const diferenciaAngular = Math.abs(angulo - targetAngle);
+            const cercaDelObjetivo = diferenciaAngular < 0.2 || diferenciaAngular > (2 * Math.PI - 0.2);
+
+            if (cercaDelObjetivo) {
+                // ¡COLISIÓN EXITOSA!
+                colisiones++;
+                colisionesSpan.textContent = colisiones;
+
+                // Efecto visual de explosión
+                efectoColision = 1.0;
+                collisionFlash.style.opacity = '0.7';
+                setTimeout(() => {
+                    collisionFlash.style.opacity = '0';
+                }, 200);
+
+                // Crear partículas de explosión
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const radioPx = Math.min(canvas.width, canvas.height) * 0.35;
+                const targetX = centerX + Math.cos(targetAngle) * radioPx;
+                const targetY = centerY + Math.sin(targetAngle) * radioPx;
+
+                const numParticulas = 30;
+                for (let i = 0; i < numParticulas; i++) {
+                    particulasExplosion.push({
+                        x: targetX,
+                        y: targetY,
+                        vx: (Math.random() - 0.5) * 200,
+                        vy: (Math.random() - 0.5) * 200,
+                        life: 1.0,
+                        size: Math.random() * 4 + 2,
+                        color: `hsl(${30 + Math.random() * 30}, 100%, 55%)`
+                    });
+                }
+
+                // La partícula pierde velocidad en la colisión
+                velocidad *= 0.7;
+                if (velocidad < 1.0) velocidad = 1.0;
+
+                console.log(`💥 ¡COLISIÓN! Energía de impacto: ${energia.toFixed(2)} J`);
+            } else {
+                // Colisión fallida
+                efectoColision = 0.4;
+                collisionFlash.style.backgroundColor = 'rgba(255,50,0,0.4)';
+                collisionFlash.style.opacity = '0.4';
+                setTimeout(() => {
+                    collisionFlash.style.opacity = '0';
+                    collisionFlash.style.backgroundColor = '';
+                }, 150);
+                console.log("❌ Colisión fallida: la partícula no estaba cerca del objetivo");
+            }
+        }
+
+        // --- REINICIAR SIMULACIÓN ---
+        function reiniciarSimulacion() {
+            velocidad = parseFloat(aceleracionSlider.value) * 0.8;
+            if (velocidad < 1.0) velocidad = 1.0;
+            angulo = 0;
+            colisiones = 0;
+            efectoColision = 0;
+            particulasExplosion = [];
+            aceleracion = parseFloat(aceleracionSlider.value);
+            radio = parseFloat(radioSlider.value);
+
+            // Actualizar valores
+            actualizarFisica(0);
+
+            console.log("🔄 Simulación reiniciada");
+        }
+
+        // --- DIBUJAR ACELERADOR Y PARTÍCULA ---
+        function dibujarAcelerador() {
+            if (!ctx) return;
+
+            const w = canvas.width;
+            const h = canvas.height;
+            const centerX = w / 2;
+            const centerY = h / 2;
+            const radioPx = Math.min(w, h) * 0.35;
+
+            // Limpiar con efecto de estela
+            ctx.fillStyle = 'rgba(5, 5, 20, 0.25)';
+            ctx.fillRect(0, 0, w, h);
+
+            // Fondo
+            ctx.fillStyle = '#050510';
+            ctx.fillRect(0, 0, w, h);
+
+            // Estrellas de fondo
+            for (let i = 0; i < 80; i++) {
+                if (Math.random() < 0.02) {
+                    ctx.fillStyle = `rgba(255,255,200,${Math.random() * 0.5})`;
+                    ctx.fillRect(Math.random() * w, Math.random() * h, 1, 1);
+                }
+            }
+
+            // --- ANILLO PRINCIPAL (ACELERADOR) ---
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radioPx, 0, Math.PI * 2);
+            ctx.strokeStyle = '#00aaff';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // Anillo interior
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radioPx - 5, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(0, 150, 255, 0.4)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Anillo exterior
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radioPx + 5, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(0, 200, 255, 0.3)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // --- IMANES (DECORATIVOS) ---
+            for (let i = 0; i < 12; i++) {
+                const angMagnet = (i / 12) * Math.PI * 2;
+                const xMag = centerX + Math.cos(angMagnet) * (radioPx + 8);
+                const yMag = centerY + Math.sin(angMagnet) * (radioPx + 8);
+                ctx.fillStyle = `rgba(0, 200, 255, 0.5)`;
+                ctx.fillRect(xMag - 4, yMag - 2, 8, 4);
+            }
+
+            // --- OBJETIVO (DETECTOR) ---
+            const targetX = centerX + Math.cos(targetAngle) * radioPx;
+            const targetY = centerY + Math.sin(targetAngle) * radioPx;
+
+            // Efecto pulsante
+            const pulse = Math.sin(Date.now() * 0.008) * 0.3 + 0.7;
+            ctx.beginPath();
+            ctx.arc(targetX, targetY, 12 * pulse, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 70, 0, ${0.6 + pulse * 0.3})`;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(targetX, targetY, 7, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff4400';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(targetX, targetY, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffcc44';
+            ctx.fill();
+
+            ctx.fillStyle = '#ffaa66';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText('🎯 OBJETIVO', targetX - 30, targetY - 14);
+
+            // --- PARTÍCULA PRINCIPAL ---
+            const particleX = centerX + Math.cos(angulo) * radioPx;
+            const particleY = centerY + Math.sin(angulo) * radioPx;
+
+            // Estela de la partícula
+            const velocidadAngular = velocidad / radio;
+            for (let i = 1; i <= 4; i++) {
+                const trailAng = angulo - velocidadAngular * 0.03 * i;
+                const tx = centerX + Math.cos(trailAng) * radioPx;
+                const ty = centerY + Math.sin(trailAng) * radioPx;
+                ctx.beginPath();
+                ctx.arc(tx, ty, 5 - i, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 150, 50, ${0.3 - i * 0.05})`;
+                ctx.fill();
+            }
+
+            // Brillo según velocidad
+            const glowSize = 7 + (velocidad / velocidadMax) * 6;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = '#ffaa44';
+            ctx.beginPath();
+            ctx.arc(particleX, particleY, glowSize, 0, Math.PI * 2);
+            const grad = ctx.createRadialGradient(particleX - 3, particleY - 3, 2, particleX, particleY, glowSize);
+            grad.addColorStop(0, '#ffff88');
+            grad.addColorStop(1, '#ff8844');
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(particleX, particleY, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // --- PARTÍCULAS DE EXPLOSIÓN ---
+            particulasExplosion = particulasExplosion.filter(p => {
+                p.x += p.vx * 0.016;
+                p.y += p.vy * 0.016;
+                p.life -= 0.02;
+                if (p.life > 0) {
+                    ctx.globalAlpha = p.life;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    return true;
+                }
+                return false;
+            });
+
+            // --- INDICADORES ---
+            // Medidor de energía
+            const energyPercent = Math.min(1, energia / 150);
+            ctx.fillStyle = '#333';
+            ctx.fillRect(centerX - 60, centerY - radioPx - 28, 120, 8);
+            const gradEnergy = ctx.createLinearGradient(centerX - 60, centerY - radioPx - 28, centerX + 60, centerY - radioPx - 28);
+            gradEnergy.addColorStop(0, '#44ff44');
+            gradEnergy.addColorStop(1, '#ffaa44');
+            ctx.fillStyle = gradEnergy;
+            ctx.fillRect(centerX - 60, centerY - radioPx - 28, 120 * energyPercent, 8);
+
+            // Texto de energía
+            ctx.font = 'bold 16px monospace';
+            ctx.fillStyle = '#ffaa44';
+            ctx.fillText(`${energia.toFixed(0)} J`, centerX - 35, centerY - radioPx - 32);
+
+            // Velocidad actual
+            ctx.font = 'bold 12px monospace';
+            ctx.fillStyle = '#44ffaa';
+            ctx.fillText(`${velocidad.toFixed(1)} m/s`, centerX - 40, centerY + radioPx + 20);
+
+            // Fuerza centrípeta
+            ctx.font = '11px monospace';
+            ctx.fillStyle = '#ff8888';
+            ctx.fillText(`Fc = ${fuerzaCentripeta.toFixed(0)} N`, centerX - 45, centerY + radioPx + 38);
+
+            // Aceleración actual
+            ctx.font = '10px monospace';
+            ctx.fillStyle = '#88aaff';
+            ctx.fillText(`a = ${aceleracion.toFixed(1)} m/s²`, centerX + radioPx - 75, centerY - 25);
+            ctx.fillText(`R = ${radio.toFixed(1)} m`, centerX + radioPx - 75, centerY - 12);
+
+            // Fórmulas
+            ctx.font = '9px monospace';
+            ctx.fillStyle = '#88aaff';
+            ctx.fillText('Ec = ½·m·v²', centerX + radioPx - 70, centerY - 20);
+            ctx.fillText('Fc = m·v²/R', centerX + radioPx - 70, centerY - 10);
+
+            // Efecto de colisión
+            if (efectoColision > 0) {
+                efectoColision -= 0.05;
+                ctx.beginPath();
+                ctx.arc(targetX, targetY, 25 + (1 - efectoColision) * 15, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 100, 0, ${efectoColision * 0.6})`;
+                ctx.fill();
+            }
+        }
+
+        // --- LOOP DE ANIMACIÓN ---
+        function animate(currentTime) {
+            if (!animando) return;
+
+            let delta = Math.min(0.033, (currentTime - lastTime) / 1000);
+            if (delta > 0.001) {
+                actualizarFisica(delta);
+                lastTime = currentTime;
+            }
+
+            // Redimensionar canvas
+            const container = document.querySelector('.canvas-container');
+            if (canvas.width !== container.clientWidth || canvas.height !== container.clientHeight) {
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+            }
+
+            dibujarAcelerador();
+            frameId = requestAnimationFrame(animate);
+        }
+
+        // --- CONFIGURAR EVENTOS ---
+        function initEvents() {
+            aceleracionSlider.addEventListener('input', (e) => {
+                aceleracion = parseFloat(e.target.value);
+                aceleracionSpan.textContent = aceleracion.toFixed(1);
+            });
+
+            radioSlider.addEventListener('input', (e) => {
+                radio = parseFloat(e.target.value);
+                radioSpan.textContent = radio.toFixed(1);
+            });
+
+            btnColision.addEventListener('click', simularColision);
+            btnRandom.addEventListener('click', aplicarRandom);
+            btnReset.addEventListener('click', reiniciarSimulacion);
+        }
+
+        // --- INICIALIZAR ---
+        function init() {
+            initEvents();
+            const container = document.querySelector('.canvas-container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            lastTime = performance.now();
+            frameId = requestAnimationFrame(animate);
+
+            window.addEventListener('resize', () => {
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+            });
+
+            console.log("🚀 Simulador Mecánico de Acelerador de Partículas Iniciado");
+            console.log("📐 Física Clásica | Movimiento Circular | Ec = ½·m·v² | Fc = m·v²/R");
+            console.log("🎲 Botón RANDOM disponible - Genera configuraciones aleatorias");
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
